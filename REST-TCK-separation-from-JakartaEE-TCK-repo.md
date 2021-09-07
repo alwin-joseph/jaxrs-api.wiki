@@ -96,6 +96,8 @@ This cannot be applied to signature tests.
 
 5. Add `@Test` annotation to each test in the test file.
 
+6. Check for compilation issues with mvn clean install at jaxrs-tck folder.
+
 ### Server Tests:
 
 1. New imports 
@@ -148,6 +150,13 @@ For eg: jakartaee-tck/src/com/sun/ts/tests/jaxrs/ws/rs/tck/ee/rs/client/asyncinv
     import org.junit.jupiter.api.BeforeEach;
     import org.junit.jupiter.api.AfterEach;
 ```
+
+### Tips for resolving compilation issues:
+1. assertTrue method in the common client file JAXRSCommonClient is not used. Instead use the assertTrue method from junit. Correct the arguments of assert methods accordingly.
+
+2. If any maven package is missing add it to jaxrs-tck/pom.xml dependencies.
+
+3. If missing java file, look for the same in jakartaee-tck and make it available in the common folders. 
 
 ## Pending tests to be migrated:
 
