@@ -11,18 +11,22 @@ The JAXRS TCK sources that exist in https://github.com/eclipse-ee4j/jakartaee-tc
  - Glassfish container is used to run the server tests against Jersey. The jersey jars within the downloaded glassfish bundle is replaced with the version of jersey that needs to be tested.
  - The required sources along with its dependent files were  moved from jakartaee-tck repo and they were modified to fix compilation errors and to execute the tests.
 
+
 ## Major files/folders mapping from jakartaee-tck to jaxrs-api:
 
 ### Test Sources
 
+```
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responsebuilder - > jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/api/rs/core/responsebuilder
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responseclient - > jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/api/rs/core/responseclient 
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/uribuilder/ -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/api/rs/core/uribuilder
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/ee/rs/core/request/ -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/ee/rs/core/request
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/ee/rs/client/asyncinvoker/ -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/ee/rs/client/asyncinvoker
+```
 
 ### Common files
 
+```
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/common -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/common
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/common/util -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/common/util
 * jakartaee-tck/src/com/sun/ts/tests/common/webclient - > jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/common/webclient
@@ -33,39 +37,126 @@ The JAXRS TCK sources that exist in https://github.com/eclipse-ee4j/jakartaee-tc
 * jakartaee-tck/src/com/sun/ts/lib/implementation -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/lib/implementation/
 * jakartaee-tck/src/com/sun/ts/lib/deliverable -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/lib/deliverable
 * jakartaee-tck/src/com/sun/ts/tests/servlet/common/util/Data.java -> jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/lib/util/Data.java
+```
 
 In the above folders, only the java files required to build the test code were moved.
+
+
+## Deployment Source
+
+The file jaxrs-tck/src/main/java/jakarta/ws/rs/tck/ee/rs/core/request/JAXRSClientIT.java in the PR has the code for creating and deploying the archives to container using org.jboss.shrinkwrap.api.ShrinkWrap in createDeployment() method.
+
 
 ## Input parameters
 
 The jaxrs-api/jersey-tck/pom.xml file provides the input values passed to the TCK jar jakarta.ws.rs-tck-3.1-SNAPSHOT.jar as system variables.
 For eg:
-`
+
+```
 <GLASSFISH_HOME>${project.build.directory}/glassfish6</GLASSFISH_HOME>
 <servlet_adaptor>org.glassfish.jersey.servlet.ServletContainer</servlet_adaptor>
 <webServerHost>localhost</webServerHost>
 <webServerPort>8080</webServerPort>
 <junit.log.traceflag>true</junit.log.traceflag>
 <porting.ts.url.class.1>jakarta.ws.rs.tck.lib.implementation.sun.common.SunRIURL</porting.ts.url.class.1>
-`
+```
 
-## Deployment Source
 
-The file jaxrs-tck/src/main/java/jakarta/ws/rs/tck/ee/rs/core/request/JAXRSClientIT.java in the PR has the code for creating and deploying the archives to container using org.jboss.shrinkwrap.api.ShrinkWrap in createDeployment() method.
 
 ## Execute the test against Jersey 
 
 The jaxrs-api/jersey-tck module is used to run the TCK using Jersey. The pom.xml is configured only for Jersey, using Glassfish 6.1 bundle to run the tests. Other implementations should have separate module to run the TCK.
 Command to run the TCK from jersey-tck : `mvn clean verify -Parq-glassfish-managed`
 
+## General steps that can be followed for remanining tests.
+
+This cannot be applied to signature tests.
+
+1. The jaxrs tests at jakartaee-tck are present in https://github.com/eclipse-ee4j/jakartaee-tck/tree/master/src/com/sun/ts/tests/jaxrs. The folders are directly moved to jaxrs-api repo at jaxrs-api/jaxrs-tck/src/main/java/jakarta/ws/rs/tck.
+
+2. Correct the package names used in the test module/folder sources to reflect the new location. For eg. `com.sun.ts.tests.jaxrs.ee.rs.client.asyncinvoker` to be replaced by `jakarta.ws.rs.tck.ee.rs.client.asyncinvoker`. 
+
+3. Append the test Java file name with 'IT'. For eg: JAXRSClient.java to be renamed as JAXRSClientIT.java. 
+
+4. Add below methods to each test file which logs the start and end of each test. eg. https://github.com/eclipse-ee4j/jaxrs-api/blob/b2f50fa2ed1cf1f84b4446af36db12a5041428da/jaxrs-tck/src/main/java/jakarta/ws/rs/tck/api/rs/core/responsebuilder/BuilderClientIT.java
+
+
+```
+    @BeforeEach
+    void logStartTest(TestInfo testInfo) {
+      TestUtil.logMsg("STARTING TEST : "+testInfo.getDisplayName());
+    }
+
+    @AfterEach
+    void logFinishTest(TestInfo testInfo) {
+      TestUtil.logMsg("FINISHED TEST : "+testInfo.getDisplayName());
+    }
+```
+
+
+5. Add `@Test` annotation to each test in the test file.
+
+### Server Tests:
+
+1. New imports 
+
+```
+    import org.jboss.arquillian.junit5.ArquillianExtension;
+    import org.jboss.arquillian.container.test.api.Deployment;
+    import org.jboss.shrinkwrap.api.ShrinkWrap;
+    import org.jboss.shrinkwrap.api.asset.StringAsset;
+    import org.jboss.shrinkwrap.api.spec.WebArchive;
+    import org.jboss.shrinkwrap.api.exporter.ZipExporter;
+    import org.junit.jupiter.api.extension.ExtendWith;
+    import static org.junit.jupiter.api.Assertions.assertTrue;
+    import org.junit.jupiter.api.Test;
+    import org.junit.jupiter.api.TestInfo;
+    import org.junit.jupiter.api.BeforeEach;
+    import org.junit.jupiter.api.AfterEach;
+```
+
+
+2. Add test file annotaion to the test java file.
+`@ExtendWith(ArquillianExtension.class)`
+
+3. Move web.xml.template file to src/main/resources/ following in the same hierarchy.
+For eg: jakartaee-tck/src/com/sun/ts/tests/jaxrs/ws/rs/tck/ee/rs/client/asyncinvoker/web.xml.template will be moved to jaxrs-api/jaxrs-tck/src/main/resources/jakarta/ws/rs/tck/ee/rs/client/asyncinvoker/web.xml.template
+
+4. Add the deployment method in the test file as in the example below for tests in jakarta/ws/rs/tck/ee/rs/client/asyncinvoker.
+
+```
+    @Deployment(testable = false)
+    public static WebArchive createDeployment() throws IOException{
+    InputStream inStream = JAXRSClientIT.class.getClassLoader().getResourceAsStream("jakarta/ws/rs/tck/ee/rs/client/asyncinvoker/web.xml.template");
+    String webXml = editWebXmlString(inStream);
+    WebArchive archive = ShrinkWrap.create(WebArchive.class, "jaxrs_ee_rs_client_asyncinvoker_web.war");
+    archive.addClasses(TSAppConfig.class, Resource.class);
+    archive.setWebXML(new StringAsset(webXml));
+    return archive;
+  }
+```
+
+
+
+### Client Tests:
+1. New imports in the test file
+
+```
+    import org.junit.jupiter.api.Test;
+    import static org.junit.jupiter.api.Assertions.assertTrue;
+    import org.junit.jupiter.api.TestInfo;
+    import org.junit.jupiter.api.BeforeEach;
+    import org.junit.jupiter.api.AfterEach;
+```
+
 ## Pending tests to be migrated:
 
 The PR migrated tests from below folders 
-jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responsebuilder (15)
-jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responseclient (85)
-jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/uribuilder (128)
-jakartaee-tck/src/com/sun/ts/tests/jaxrs/ee/rs/core/request (28)
-jakartaee-tck/src/com/sun/ts/tests/jaxrs/ee/rs/client/asyncinvoker (147)
+* jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responsebuilder (15)
+* jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responseclient (85)
+* jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/uribuilder (128)
+* jakartaee-tck/src/com/sun/ts/tests/jaxrs/ee/rs/core/request (28)
+* jakartaee-tck/src/com/sun/ts/tests/jaxrs/ee/rs/client/asyncinvoker (147)
 
 All the remaining tests in jakartaee-tck/src/com/sun/ts/tests/jaxrs & jakartaee-tck/src/com/sun/ts/tests/signaturetest/jaxrs need to be migrated except the below folders.  They are part of platform tests and should ideally remain within platform TCK bundle only.
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/jaxrs21/platform
