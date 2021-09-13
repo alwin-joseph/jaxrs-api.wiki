@@ -160,7 +160,9 @@ For eg: jakartaee-tck/src/com/sun/ts/tests/jaxrs/ws/rs/tck/ee/rs/client/asyncinv
 
 ## Pending tests to be migrated:
 
-The PR migrated tests from below folders 
+Tracking issue is https://github.com/eclipse-ee4j/jaxrs-api/issues/1015
+
+The PR https://github.com/eclipse-ee4j/jaxrs-api/pull/1002 migrated tests from below folders 
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responsebuilder (15)
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/responseclient (85)
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/api/rs/core/uribuilder (128)
@@ -170,6 +172,8 @@ The PR migrated tests from below folders
 All the remaining tests in jakartaee-tck/src/com/sun/ts/tests/jaxrs & jakartaee-tck/src/com/sun/ts/tests/signaturetest/jaxrs need to be migrated except the below folders.  They are part of platform tests and should ideally remain within platform TCK bundle only.
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/jaxrs21/platform
 * jakartaee-tck/src/com/sun/ts/tests/jaxrs/platform
+
+
 
 ## Other Pending Changes & Possible Improvements
 
