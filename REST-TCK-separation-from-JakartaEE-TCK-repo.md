@@ -130,6 +130,8 @@ For eg: jakartaee-tck/src/com/sun/ts/tests/jaxrs/ws/rs/tck/ee/rs/client/asyncinv
 
 4. Add the deployment method in the test file as in the example below for tests in jakarta/ws/rs/tck/ee/rs/client/asyncinvoker.
 
+Please note the archive.addClasses should have the classes mentioned in the build.xml file in corresponding jakartaee-tck directory.
+
 ```
     @Deployment(testable = false)
     public static WebArchive createDeployment() throws IOException{
